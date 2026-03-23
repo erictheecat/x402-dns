@@ -4,6 +4,7 @@ import { x402Facilitator } from "@x402/core/facilitator";
 import { type FacilitatorClient, type RoutesConfig, x402ResourceServer } from "@x402/core/server";
 import { toFacilitatorEvmSigner } from "@x402/evm";
 import { registerExactEvmScheme } from "@x402/evm/exact/facilitator";
+import { registerExactEvmScheme as registerExactEvmServerScheme } from "@x402/evm/exact/server";
 import { paymentMiddleware } from "@x402/express";
 import { createPublicClient, createWalletClient, http, publicActions } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
@@ -67,6 +68,7 @@ export function createX402Middleware(config: AppConfig): X402Bundle {
   };
 
   const resourceServer = new x402ResourceServer(facilitatorClient);
+  registerExactEvmServerScheme(resourceServer, { networks: [network] });
 
   const routes: RoutesConfig = {
     "POST /v1/dns": {

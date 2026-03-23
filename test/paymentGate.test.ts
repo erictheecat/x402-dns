@@ -23,6 +23,35 @@ function applyEnv(overrides: Record<string, string>): void {
 }
 
 describe("payment gate", () => {
+  it("returns 402 in production mode with real x402 middleware", async () => {
+    applyEnv({
+      NODE_ENV: "production",
+      X402_DEV_BYPASS: "false",
+    });
+    const app = await buildApp(loadConfig());
+
+    const response = await app.inject({
+      method: "POST",
+      url: "/v1/dns",
+      headers: {
+        "content-type": "application/json",
+        "idempotency-key": "gate-test-prod-1",
+      },
+      payload: { domain: "localhost", records: ["A"] },
+    });
+
+    expect(response.statusCode).toBe(402);
+    expect(response.json()).toMatchObject({
+      ok: false,
+      error: {
+        code: "PAYMENT_REQUIRED",
+        message: "Payment required",
+      },
+    });
+
+    await app.close();
+  });
+
   it("returns 402 without bypass header in dev bypass mode", async () => {
     applyEnv({ X402_DEV_BYPASS: "true" });
     const app = await buildApp(loadConfig());
