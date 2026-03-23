@@ -16,50 +16,6 @@ export interface EndpointEntry {
 export const PAID_ENDPOINTS: EndpointEntry[] = [
   {
     method: "POST",
-    path: "/v1/echo",
-    description: "Echo back any JSON payload — useful for testing x402 client integration",
-    priceUsdc: "0.001",
-    requiredHeaders: {
-      "Idempotency-Key": "Unique key per request (UUID recommended)",
-      "X-PAYMENT": "x402 payment header (auto-added by compliant x402 clients)",
-    },
-    body: {
-      "*": "Any JSON value — echoed back verbatim",
-    },
-    response: {
-      "data.echo": "The request body",
-      "data.timestamp": "Unix ms",
-      "data.request_id": "Server-assigned request ID",
-      "receipt.*": "Payment receipt with chainId, txHash, payer, receiver, amount",
-    },
-  },
-  {
-    method: "POST",
-    path: "/v1/extract",
-    description: "Extract clean text, title, description, and links from any public URL",
-    priceUsdc: "0.005",
-    requiredHeaders: {
-      "Idempotency-Key": "Unique key per request (UUID recommended)",
-      "X-PAYMENT": "x402 payment header (auto-added by compliant x402 clients)",
-    },
-    body: {
-      url: "string (required) — URL to fetch and extract",
-      "options.includeLinks": "boolean — include outbound links in response (default: false)",
-      "options.includeImages": "boolean — include image URLs in response (default: false)",
-    },
-    response: {
-      "data.title": "Page title",
-      "data.text": "Clean extracted body text",
-      "data.description": "Meta description or excerpt",
-      "data.links": "Array of outbound links (if requested)",
-      "data.wordCount": "Approximate word count",
-      "data.language": "Detected language code",
-      "data.request_id": "Server-assigned request ID",
-      "receipt.*": "Payment receipt with chainId, txHash, payer, receiver, amount",
-    },
-  },
-  {
-    method: "POST",
     path: "/v1/dns",
     description: "Resolve DNS records and inspect TLS certificate metadata for a hostname",
     priceUsdc: DNS_ROUTE_PRICE_USDC,
@@ -75,28 +31,6 @@ export const PAID_ENDPOINTS: EndpointEntry[] = [
       "data.domain": "Normalized hostname",
       "data.records": "Requested DNS record sets keyed by record type",
       "data.ssl": "TLS certificate summary or null when unavailable",
-      "data.request_id": "Server-assigned request ID",
-      "receipt.*": "Payment receipt with chainId, txHash, payer, receiver, amount",
-    },
-  },
-  {
-    method: "POST",
-    path: "/v1/sentiment",
-    description: "Analyze overall and sentence-level sentiment for submitted text",
-    priceUsdc: "0.002",
-    requiredHeaders: {
-      "Idempotency-Key": "Unique key per request (UUID recommended)",
-      "X-PAYMENT": "x402 payment header (auto-added by compliant x402 clients)",
-    },
-    body: {
-      text: "string (required) — text to analyze, max 10KB",
-    },
-    response: {
-      "data.sentiment": "Overall sentiment label: positive, neutral, or negative",
-      "data.score": "Normalized overall score in the range [-1, 1]",
-      "data.magnitude": "Absolute sentiment intensity in the range [0, 1]",
-      "data.language": "Best-effort detected language code",
-      "data.sentences": "Sentence-level sentiment summaries",
       "data.request_id": "Server-assigned request ID",
       "receipt.*": "Payment receipt with chainId, txHash, payer, receiver, amount",
     },

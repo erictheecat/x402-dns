@@ -11,8 +11,8 @@ function setEnv(): void {
     SELLER_PRIVATE_KEY: "0x1111111111111111111111111111111111111111111111111111111111111111",
     USDC_CONTRACT: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
     RECEIVER_ADDRESS: "0x1111111111111111111111111111111111111111",
-    PRICE_USDC: "0.01",
-    SERVICE_NAME: "x402-template-test",
+    PRICE_USDC: "0.003",
+    SERVICE_NAME: "x402-dns-test",
     PUBLIC_BASE_URL: "http://127.0.0.1",
     X402_DEV_BYPASS: "true",
   };
@@ -35,17 +35,17 @@ describe("idempotency", () => {
 
     const first = await app.inject({
       method: "POST",
-      url: "/v1/echo",
+      url: "/v1/dns",
       headers,
-      payload: { hello: "world" },
+      payload: { domain: "localhost", records: ["A"] },
     });
     expect(first.statusCode).toBe(200);
 
     const second = await app.inject({
       method: "POST",
-      url: "/v1/echo",
+      url: "/v1/dns",
       headers,
-      payload: { hello: "world" },
+      payload: { domain: "localhost", records: ["A"] },
     });
     expect(second.statusCode).toBe(409);
     expect(second.json()).toMatchObject({

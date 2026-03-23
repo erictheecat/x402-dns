@@ -5,7 +5,6 @@ import { decodePaymentSignatureHeader } from "@x402/core/http";
 import { adaptExpressLikeRequest, adaptExpressLikeResponse, getHeader } from "../lib/expressCompat.js";
 import { DNS_ROUTE_PRICE_USDC } from "../lib/dnsLookup.js";
 import { errorPayload } from "../lib/errors.js";
-import { SENTIMENT_ROUTE_PRICE_USDC } from "../lib/sentiment.js";
 
 export const DEV_BYPASS_HEADER = "x-dev-bypass";
 const PAYMENT_CONTEXT = Symbol.for("x402.payment-context");
@@ -38,10 +37,6 @@ export interface RequirePaymentOptions {
 function resolveDevBypassAmount(path: string, defaultAmount: string): string {
   if (path === "/v1/dns") {
     return DNS_ROUTE_PRICE_USDC;
-  }
-
-  if (path === "/v1/sentiment") {
-    return SENTIMENT_ROUTE_PRICE_USDC;
   }
 
   return defaultAmount;

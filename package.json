@@ -1,7 +1,7 @@
 {
-  "name": "x402-template",
+  "name": "x402-dns",
   "version": "1.0.0",
-  "description": "Fastify + TypeScript template for shipping x402-gated endpoints on Base",
+  "description": "Single-endpoint x402 DNS intelligence API on Base",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -20,6 +20,7 @@
   },
   "keywords": [
     "x402",
+    "dns",
     "fastify",
     "typescript",
     "base",

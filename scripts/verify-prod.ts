@@ -51,6 +51,19 @@ function joinUrl(baseUrl: string, path: string): string {
   return `${normalizeBaseUrl(baseUrl)}${path}`;
 }
 
+function buildPayloadForRoute(route: string): Record<string, unknown> {
+  if (route === "/v1/dns") {
+    return {
+      domain: "example.com",
+      records: ["A"],
+    };
+  }
+
+  return {
+    probe: "paid-check",
+  };
+}
+
 async function expectStatus(response: Response, expected: number, message: string): Promise<void> {
   if (response.status !== expected) {
     const text = await response.text();
@@ -67,7 +80,8 @@ async function main(): Promise<void> {
     throw new Error("[MISSING_BASE_URL] Use --baseUrl=... or set VERIFY_BASE_URL/PUBLIC_BASE_URL");
   }
 
-  const paidRoute = parseArg("route") ?? process.env.VERIFY_ROUTE ?? "/v1/echo";
+  const paidRoute = parseArg("route") ?? process.env.VERIFY_ROUTE ?? "/v1/dns";
+  const routePayload = buildPayloadForRoute(paidRoute);
 
   const chainId = Number(process.env.CHAIN_ID ?? "8453");
   if (chainId !== 8453) {
@@ -141,7 +155,7 @@ async function main(): Promise<void> {
       "content-type": "application/json",
       "idempotency-key": randomUUID(),
     },
-    body: JSON.stringify({ probe: "unpaid-check" }),
+    body: JSON.stringify(routePayload),
   });
 
   if (unpaid.status === 404 || unpaid.status === 405) {
@@ -179,7 +193,7 @@ async function main(): Promise<void> {
       "content-type": "application/json",
       "idempotency-key": idempotencyKey,
     },
-    body: JSON.stringify({ probe: "paid-check", idempotencyKey }),
+    body: JSON.stringify(routePayload),
   });
 
   await expectStatus(paidResponse, 200, "Paid call should return 200");
@@ -220,7 +234,7 @@ async function main(): Promise<void> {
       "content-type": "application/json",
       "idempotency-key": idempotencyKey,
     },
-    body: JSON.stringify({ probe: "paid-check", idempotencyKey }),
+    body: JSON.stringify(routePayload),
   });
 
   if (replayResponse.status !== 200 && replayResponse.status !== 409) {

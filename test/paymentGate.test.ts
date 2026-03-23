@@ -11,8 +11,8 @@ function applyEnv(overrides: Record<string, string>): void {
     SELLER_PRIVATE_KEY: "0x1111111111111111111111111111111111111111111111111111111111111111",
     USDC_CONTRACT: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
     RECEIVER_ADDRESS: "0x1111111111111111111111111111111111111111",
-    PRICE_USDC: "0.01",
-    SERVICE_NAME: "x402-template-test",
+    PRICE_USDC: "0.003",
+    SERVICE_NAME: "x402-dns-test",
     PUBLIC_BASE_URL: "http://127.0.0.1",
     X402_DEV_BYPASS: "true",
   };
@@ -29,12 +29,12 @@ describe("payment gate", () => {
 
     const response = await app.inject({
       method: "POST",
-      url: "/v1/echo",
+      url: "/v1/dns",
       headers: {
         "content-type": "application/json",
         "idempotency-key": "gate-test-1",
       },
-      payload: { ping: "pong" },
+      payload: { domain: "localhost", records: ["A"] },
     });
 
     expect(response.statusCode).toBe(402);
@@ -54,22 +54,21 @@ describe("payment gate", () => {
 
     const response = await app.inject({
       method: "POST",
-      url: "/v1/echo",
+      url: "/v1/dns",
       headers: {
         "content-type": "application/json",
         "idempotency-key": "gate-test-2",
         "x-dev-bypass": "true",
       },
-      payload: { ping: "pong" },
+      payload: { domain: "localhost", records: ["A"] },
     });
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toMatchObject({
       ok: true,
-      data: {
-        echo: { ping: "pong" },
-      },
+      data: { domain: "localhost" },
       receipt: {
+        amount: "0.003",
         idempotencyKey: "gate-test-2",
       },
     });

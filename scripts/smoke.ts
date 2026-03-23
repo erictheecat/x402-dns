@@ -12,8 +12,8 @@ function setSmokeEnv(): void {
     SELLER_PRIVATE_KEY: "0x1111111111111111111111111111111111111111111111111111111111111111",
     USDC_CONTRACT: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
     RECEIVER_ADDRESS: "0x1111111111111111111111111111111111111111",
-    PRICE_USDC: "0.01",
-    SERVICE_NAME: "x402-template",
+    PRICE_USDC: "0.003",
+    SERVICE_NAME: "x402-dns",
     PUBLIC_BASE_URL: "http://127.0.0.1",
     X402_DEV_BYPASS: "true",
   };
@@ -52,26 +52,26 @@ async function main(): Promise<void> {
       throw new Error(`GET /meta returned unexpected payload: ${JSON.stringify(metaBody)}`);
     }
 
-    const unpaid = await fetch(`${baseUrl}/v1/echo`, {
+    const unpaid = await fetch(`${baseUrl}/v1/dns`, {
       method: "POST",
       headers: {
         "content-type": "application/json",
         "idempotency-key": randomUUID(),
       },
-      body: JSON.stringify({ hello: "world" }),
+      body: JSON.stringify({ domain: "localhost", records: ["A"] }),
     });
-    await assertStatus(unpaid, 402, "POST /v1/echo without payment should return 402");
+    await assertStatus(unpaid, 402, "POST /v1/dns without payment should return 402");
 
-    const bypassed = await fetch(`${baseUrl}/v1/echo`, {
+    const bypassed = await fetch(`${baseUrl}/v1/dns`, {
       method: "POST",
       headers: {
         "content-type": "application/json",
         "idempotency-key": randomUUID(),
         "x-dev-bypass": "true",
       },
-      body: JSON.stringify({ hello: "world" }),
+      body: JSON.stringify({ domain: "localhost", records: ["A"] }),
     });
-    await assertStatus(bypassed, 200, "POST /v1/echo with dev bypass should return 200");
+    await assertStatus(bypassed, 200, "POST /v1/dns with dev bypass should return 200");
 
     console.log("Smoke checks passed");
   } finally {
